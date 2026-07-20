@@ -1,40 +1,38 @@
+import com.cobblegamez.utils.requireCatalogVersions
+
 plugins {
-	java
-	`maven-publish`
-	idea
-	eclipse
+	kotlin("jvm")
 }
 
-java {
-	toolchain.languageVersion = JavaLanguageVersion.of(21)
-	withSourcesJar()
-	withJavadocJar()
-}
-
-idea {
-	module {
-		isDownloadSources = true
-		isDownloadJavadoc = true
-	}
-}
-
-val libs = project.versionCatalogs.find("client")
+val versions = project.requireCatalogVersions(
+	"client" to "version",
+	"client" to "minecraft",
+	"client" to "minecraft-range",
+	"client" to "fabric-api",
+	"client" to "fabric-api-range",
+	"client" to "fabric",
+	"client" to "fabric-range",
+	"client" to "neoforge-range",
+	"client" to "neoforge-loader-range",
+	"client" to "jei-api",
+)
 
 val modId: String by project
 val modDisplayName: String by project
 val modAuthors: String by project
 val modLicense: String by project
 val modDescription: String by project
-val modVersion = libs.get().findVersion("version").get()
-val mcVersion = libs.get().findVersion("minecraft").get()
-val mcVersionRange = libs.get().findVersion("minecraft-range").get()
-val fapiVersion = libs.get().findVersion("fabric-api").get()
-val fapiVersionRange = libs.get().findVersion("fabric-api-range").get()
-val fabricVersion = libs.get().findVersion("fabric").get()
-val fabricVersionRange = libs.get().findVersion("fabric-range").get()
-val neoforgeVersionRange = libs.get().findVersion("neoforge-range").get()
-val neoforgeLoaderVersionRange = libs.get().findVersion("neoforge-loader-range").get()
-val jeiApiVersion = libs.get().findVersion("jei-api").get()
+
+val modVersion = versions["version"]!!
+val mcVersion = versions["minecraft"]!!
+val mcVersionRange = versions["minecraft-range"]!!
+val fapiVersion = versions["fabric-api"]!!
+val fapiVersionRange = versions["fabric-api-range"]!!
+val fabricVersion = versions["fabric"]!!
+val fabricVersionRange = versions["fabric-range"]!!
+val neoforgeVersionRange = versions["neoforge-range"]!!
+val neoforgeLoaderVersionRange = versions["neoforge-loader-range"]!!
+val jeiApiVersion = versions["jei-api"]!!
 
 tasks.withType<Jar>().configureEach {
 	from(rootProject.file("LICENSE")) {
@@ -54,11 +52,6 @@ tasks.withType<Jar>().configureEach {
 			)
 		)
 	}
-}
-
-tasks.withType<JavaCompile>().configureEach {
-	options.encoding = "UTF-8"
-	options.release.set(21)
 }
 
 tasks.withType<ProcessResources>().configureEach {
@@ -84,19 +77,4 @@ tasks.withType<ProcessResources>().configureEach {
 		expand(expandProps)
 	}
 	inputs.properties(expandProps)
-}
-
-publishing {
-	publications {
-		create<MavenPublication>("mavenJava") {
-			artifactId = base.archivesName.get()
-			from(components["java"])
-		}
-	}
-}
-
-tasks.withType<Javadoc>().configureEach {
-	exclude("**/*.kt")
-	(options as StandardJavadocDocletOptions).addStringOption("Xdoclint:none", "-quiet")
-	isFailOnError = false
 }

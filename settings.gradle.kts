@@ -3,6 +3,9 @@ dependencyResolutionManagement {
 		create("client") {
 			from(files("gradle/client.libs.versions.toml"))
 		}
+		create("core") {
+			from(files("WebApi/gradle/core.libs.versions.toml"))
+		}
 	}
 }
 
@@ -52,6 +55,8 @@ pluginManagement {
 			}
 		}
 	}
+	includeBuild("WebApi/gradle/web-build-logic")
+	includeBuild("gradle/client-build-logic")
 }
 
 plugins {

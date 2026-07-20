@@ -9,31 +9,42 @@
   ],
   "contact": {
     "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "sources": "https://github.com/FabricMC/fabric-example-mod",
+    "issues": "https://github.com/FabricMC/fabric-example-mod/issues"
   },
   "license": "${mod_license}",
-  "icon": "${mod_id}.png",
-  "environment": "*",
+  "icon": "logo.png",
+  "environment": "client",
   "entrypoints": {
     "client": [
       "com.cobblegamez.fabric.client.CGZFabricClient"
     ],
     "jei_mod_plugin": [
-      "com.cobblegamez.common.integration.jei.CGZJeiPlugin"
+      "com.cobblegamez.common.client.integration.jei.CGZJeiPlugin"
+    ],
+    "modmenu": [
+      "com.cobblegamez.fabric.client.integration.modmenu.CGZModMenu"
     ]
   },
   "mixins": [
     "${mod_id}.mixins.json",
     "${mod_id}.fabric.mixins.json"
   ],
+  "accessWidener": "${mod_id}.accesswidener",
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=21"
   },
-  "suggests": {
-    "another-mod": "*"
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.curseforge": "https://www.curseforge.com/minecraft/mc-mods/cobblemon",
+        "modmenu.modrinth": "https://modrinth.com/mod/cobblemon",
+        "modmenu.discord": "https://discord.gg/cobblemon"
+      }
+    }
   }
 }
   
