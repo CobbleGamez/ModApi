@@ -2,7 +2,7 @@ import org.slf4j.event.Level
 
 plugins {
 	id("formatting")
-	id("java-conventions")
+	id("conventions")
 	id("client-convention")
 
 	alias(client.plugins.moddevgradle)

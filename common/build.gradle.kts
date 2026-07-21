@@ -1,6 +1,6 @@
 plugins {
 	id("formatting")
-	id("java-conventions")
+	id("conventions")
 	id("client-convention")
 
 	alias(client.plugins.moddevgradle)
@@ -27,7 +27,7 @@ dependencies {
 	implementation(core.bundles.kotlin)
 	compileOnly(client.mixin)
 	compileOnly(client.mixinextras.common)
-	implementation("com.cobblegamez:web-api-core")
+	implementation("com.cobblegamez:core")
 	compileOnlyApi(client.jei.api)
 	implementation(client.bundles.common) {
 		isTransitive = false

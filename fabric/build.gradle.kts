@@ -1,6 +1,6 @@
 plugins {
 	id("formatting")
-	id("java-conventions")
+	id("conventions")
 	id("client-convention")
 
 	alias(client.plugins.loom)

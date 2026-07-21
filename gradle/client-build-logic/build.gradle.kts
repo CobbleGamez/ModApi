@@ -9,5 +9,5 @@ kotlin {
 dependencies {
 	implementation(core.kotlinGradlePlugin)
 	implementation(core.bundles.formatting)
-	implementation("com.cobblegamez:web-build-logic")
+	implementation("com.cobblegamez:core-build-logic")
 }

@@ -10,10 +10,10 @@ dependencyResolutionManagement {
 			from(files("../client.libs.versions.toml"))
 		}
 		create("core") {
-			from(files("../../WebApi/gradle/core.libs.versions.toml"))
+			from(files("../../Core/gradle/core.libs.versions.toml"))
 		}
 	}
-	includeBuild("../../WebApi/gradle/web-build-logic")
+	includeBuild("../../Core/gradle/core-build-logic")
 }
 
 rootProject.name = "client-build-logic"

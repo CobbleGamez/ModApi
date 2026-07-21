@@ -4,7 +4,7 @@ dependencyResolutionManagement {
 			from(files("gradle/client.libs.versions.toml"))
 		}
 		create("core") {
-			from(files("WebApi/gradle/core.libs.versions.toml"))
+			from(files("Core/gradle/core.libs.versions.toml"))
 		}
 	}
 }
@@ -55,7 +55,7 @@ pluginManagement {
 			}
 		}
 	}
-	includeBuild("WebApi/gradle/web-build-logic")
+	includeBuild("Core/gradle/core-build-logic")
 	includeBuild("gradle/client-build-logic")
 }
 
@@ -67,7 +67,7 @@ plugins {
 rootProject.name = "CobbleGameZ-ModApi"
 
 listOf(
-	"WebApi",
+	"Core",
 ).forEach { includeBuild(it) }
 
 listOf(
