@@ -9,6 +9,7 @@ import com.cobblegamez.common.client.api.data.PackActivation
 import com.cobblegamez.common.data.ModAPI
 import com.cobblegamez.common.data.PackFolder
 import com.cobblegamez.common.modResource
+import com.cobblemon.mod.common.Cobblemon
 import net.minecraft.server.packs.PackLocationInfo
 import net.minecraft.server.packs.PackSelectionConfig
 import net.minecraft.server.packs.PackType
@@ -29,7 +30,6 @@ import java.util.Optional
 @OnlyIn(Dist.CLIENT)
 @Mod(value = CGZConstants.MOD_ID, dist = [Dist.CLIENT])
 class CGZNeoClient : CGZClientImplementation {
-	override val modAPI = ModAPI.NEOFORGE
 
 	init {
 		with(MOD_BUS) {
@@ -42,7 +42,7 @@ class CGZNeoClient : CGZClientImplementation {
 
 		val modFile = ModList.get().getModContainerById(CGZConstants.MOD_ID).get().modInfo
 		CGZConstants.builtinPacks
-			.filter { it.neededMods.all(CGZClient.implementation::isModInstalled) }
+			.filter { it.neededMods.all(Cobblemon.implementation::isModInstalled) }
 			.forEach { cgzPack ->
 				val subPath = PackFolder.from(cgzPack.packType)
 				val packLocation = modResource("$subPath/${cgzPack.id}")
@@ -101,6 +101,4 @@ class CGZNeoClient : CGZClientImplementation {
 			}
 		}
 	}
-
-	override fun isModInstalled(id: String): Boolean = ModList.get().isLoaded(id)
 }

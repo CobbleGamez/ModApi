@@ -16,6 +16,7 @@ base {
 }
 
 repositories {
+	maven("https://maven.impactdev.net/repository/development/")
 	maven("https://maven.blamejared.com/")
 	maven {
 		name = "Modrinth"

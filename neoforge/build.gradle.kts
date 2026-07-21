@@ -21,6 +21,7 @@ base {
 }
 
 repositories {
+	maven("https://maven.impactdev.net/repository/development/")
 	maven("https://maven.blamejared.com/")
 	maven(url = "https://thedarkcolour.github.io/KotlinForForge/")
 	maven {

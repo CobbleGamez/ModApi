@@ -4,10 +4,10 @@ import com.cobblegamez.common.CGZConstants
 import com.cobblegamez.common.client.CGZClient
 import com.cobblegamez.common.client.CGZClientImplementation
 import com.cobblegamez.common.client.api.contract.CGZPlugin
-import com.cobblegamez.common.data.ModAPI
 import com.cobblegamez.common.data.PackFolder
 import com.cobblegamez.common.modResource
 import com.cobblegamez.fabric.FabricToCommon
+import com.cobblemon.mod.common.Cobblemon
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
@@ -19,13 +19,11 @@ import net.minecraft.network.chat.Component
 class CGZFabricClient :
 	ClientModInitializer,
 	CGZClientImplementation {
-	override val modAPI = ModAPI.FABRIC
-
 	override fun onInitializeClient() {
 		CGZClient.preInitialize(this)
 
 		CGZConstants.builtinPacks
-			.filter { it.neededMods.all(CGZClient.implementation::isModInstalled) }
+			.filter { it.neededMods.all(Cobblemon.implementation::isModInstalled) }
 			.forEach { pack ->
 				val mod = FabricLoader.getInstance().getModContainer(CGZConstants.MOD_ID).get()
 				val activationType = FabricToCommon.packActivation(pack.activationBehaviour)
@@ -80,6 +78,4 @@ class CGZFabricClient :
 
 		return sideMods
 	}
-
-	override fun isModInstalled(id: String): Boolean = FabricLoader.getInstance().isModLoaded(id)
 }

@@ -18,6 +18,7 @@ base {
 }
 
 repositories {
+	maven("https://maven.impactdev.net/repository/development/")
 	maven {
 		name = "ParchmentMC"
 		url = uri("https://maven.parchmentmc.org")
