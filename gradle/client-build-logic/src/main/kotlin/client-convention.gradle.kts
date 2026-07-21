@@ -1,9 +1,5 @@
 import com.cobblegamez.utils.requireCatalogVersions
 
-plugins {
-	kotlin("jvm")
-}
-
 val versions = project.requireCatalogVersions(
 	"client" to "version",
 	"client" to "minecraft",
@@ -15,6 +11,7 @@ val versions = project.requireCatalogVersions(
 	"client" to "neoforge-range",
 	"client" to "neoforge-loader-range",
 	"client" to "jei-api",
+	"client" to "mod-menu"
 )
 
 val modId: String by project
@@ -33,6 +30,7 @@ val fabricVersionRange = versions["fabric-range"]!!
 val neoforgeVersionRange = versions["neoforge-range"]!!
 val neoforgeLoaderVersionRange = versions["neoforge-loader-range"]!!
 val jeiApiVersion = versions["jei-api"]!!
+val modMenuVersion = versions["mod-menu"]!!
 
 tasks.withType<Jar>().configureEach {
 	from(rootProject.file("LICENSE")) {
@@ -71,7 +69,8 @@ tasks.withType<ProcessResources>().configureEach {
 		"mod_description" to modDescription,
 		"neoforge_version_range" to neoforgeVersionRange,
 		"neoforge_loader_range" to neoforgeLoaderVersionRange,
-		"jei_api_version" to jeiApiVersion
+		"jei_api_version" to jeiApiVersion,
+		"mod_menu_version" to modMenuVersion
 	)
 	filesMatching(listOf("pack.mcmeta", "fabric.mod.json", "META-INF/neoforge.mods.toml", "*.mixins.json")) {
 		expand(expandProps)
