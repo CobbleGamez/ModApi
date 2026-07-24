@@ -17,13 +17,22 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.cobblegamez.fabric.client.CGZFabricClient"
+      {
+        "adapter": "kotlin",
+        "value": "com.cobblegamez.fabric.client.CGZFabricClient"
+      }
     ],
     "jei_mod_plugin": [
-      "com.cobblegamez.common.client.integration.jei.CGZJeiPlugin"
+      {
+        "adapter": "kotlin",
+        "value": "com.cobblegamez.common.client.integration.jei.CGZJeiPlugin"
+      }
     ],
     "modmenu": [
-      "com.cobblegamez.fabric.client.integration.modmenu.CGZModMenu"
+      {
+        "adapter": "kotlin",
+        "value": "com.cobblegamez.fabric.client.integration.modmenu.CGZModMenu"
+      }
     ]
   },
   "mixins": [
