@@ -1,0 +1,72 @@
+[versions]
+# Version
+version = "0.0.1"
+
+# Common
+minecraft = "1.21.1"
+
+# Cobblemon
+cobblemon = "1.7.3+1.21.1"
+
+# Fabric
+fabric = "0.17.2"
+fabric-api = "0.116.6+1.21.1"
+fabric-kotlin = "1.13.8+kotlin.2.3.0"
+fabric-permissions = "0.3.1"
+
+# Neoforge
+neoforge = "21.1.209"
+neo-kotlin = "5.11.0"
+
+# Dependencies
+mixin = "0.8.7"
+mixinextras = "0.5.3"
+
+# Plugins
+shadow = "9.3.1"
+architectury-plugin = "3.4-SNAPSHOT"
+architectury-loom = "1.11-SNAPSHOT"
+
+[libraries]
+# Mixin
+mixin = { group = "org.spongepowered", name = "mixin", version.ref = "mixin" }
+mixinextras-common = { group = "io.github.llamalad7", name = "mixinextras-common", version.ref = "mixinextras" }
+
+# Platform
+minecraft = { group = "com.mojang", name = "minecraft", version.ref = "minecraft" }
+cobblemon = { group = "com.cobblemon", name = "mod", version.ref = "cobblemon" }
+
+# Fabric
+fabric = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fabric" }
+fabric-api = { group = "net.fabricmc.fabric-api", name = "fabric-api", version.ref = "fabric-api" }
+fabric-kotlin = { group = "net.fabricmc", name = "fabric-language-kotlin", version.ref = "fabric-kotlin" }
+fabric-permissions-api = { group = "me.lucko", name = "fabric-permissions-api", version.ref = "fabric-permissions" }
+fabric-cobblemon = { group = "com.cobblemon", name = "fabric", version.ref = "cobblemon" }
+
+# NeoForge
+neoforge = { group = "net.neoforged", name = "neoforge", version.ref = "neoforge" }
+neo-kotlin = { group = "thedarkcolour", name = "kotlinforforge-neoforge", version.ref = "neo-kotlin" }
+neo-cobblemon = { group = "com.cobblemon", name = "mod", version.ref = "cobblemon" }
+
+architecturyLib = { group = "dev.architectury", name = "architectury-loom", version.ref = "architectury-loom" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+architectury = { id = "architectury-plugin", version.ref = "architectury-plugin" }
+architectury-loom = { id = "dev.architectury.loom", version.ref = "architectury-loom" }
+
+[bundles]
+# Common
+common = ["cobblemon"]
+common-compileOnly = []
+common-runtimeOnly = []
+
+# Fabric
+fabric = ["fabric-kotlin", "fabric-permissions-api", "fabric-cobblemon"]
+fabric-compileOnly = []
+fabric-runtimeOnly = []
+
+# NeoForge
+neoforge = ["neo-cobblemon"]
+neoforge-compileOnly = []
+neoforge-runtimeOnly = []

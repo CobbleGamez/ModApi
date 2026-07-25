@@ -1,81 +1,79 @@
 plugins {
-	id("formatting")
 	id("conventions")
-	id("client-convention")
-
-	alias(client.plugins.loom)
+	id("formatting")
+	id("cgz-convention")
+	
+    id("com.gradleup.shadow")
+    id("dev.architectury.loom")
+    id("architectury-plugin")
 }
 
-val modId: String by project
-val mcVersion = client.versions.minecraft.asProvider().get()
-val parchmentMcVersion = client.versions.parchment.minecraft.get()
-val parchmentVersion = client.versions.parchment.asProvider().get()
+version = cgz.versions.version.get()
 
-version = client.versions.version.get()
-
-base {
-	archivesName.set("${version}-fabric-${mcVersion}-${modId}")
-}
-
-repositories {
-	maven("https://maven.impactdev.net/repository/development/")
-	maven {
-		name = "ParchmentMC"
-		url = uri("https://maven.parchmentmc.org")
-	}
-	maven("https://maven.blamejared.com/")
-	maven(url = "https://maven.terraformersmc.com/")
-	maven {
-		name = "Modrinth"
-		url = uri("https://api.modrinth.com/maven")
-	}
-	mavenCentral()
-}
-
-dependencies {
-	minecraft(client.minecraft)
-	mappings(loom.layered {
-		officialMojangMappings()
-		parchment("org.parchmentmc.data:parchment-${parchmentMcVersion}:${parchmentVersion}@zip")
-	})
-	compileOnly(project(":common"))
-	modImplementation(client.fabric)
-	modImplementation(client.fabric.api)
-	modImplementation(client.bundles.fabric)
-	modCompileOnly(client.bundles.fabric.integrations.compileOnly)
-	modRuntimeOnly(client.bundles.fabric.integrations.runtimeOnly)
+architectury {
+    platformSetupLoomIde()
+    fabric()
 }
 
 loom {
-	accessWidenerPath.set(file("src/main/resources/${modId}.accesswidener"))
+    enableTransitiveAccessWideners.set(true)
+    silentMojangMappingsLicense()
 
-	mixin.defaultRefmapName.set("${modId}.refmap.json")
+    mixin {
+        defaultRefmapName.set("mixins.${project.name}.refmap.json")
+    }
+}
+val shadowCommon: Configuration = configurations.maybeCreate("shadowCommon")
 
-	runs {
-		named("client") {
-			configName = "Fabric Client"
+dependencies {
+	minecraft(cgz.minecraft)
+	mappings(loom.officialMojangMappings())
 
-			client()
-			ideConfigGenerated(true)
-			runDir("runs/$name")
-			programArg("--username=Dev")
-		}
+	modImplementation(cgz.fabric)
+	modApi(cgz.fabric.api)
+
+	implementation(project(":common", configuration = "namedElements"))
+	"developmentFabric"(project(":common", configuration = "namedElements"))
+	shadowCommon(project(":common", configuration = "transformProductionFabric"))
+
+	modImplementation(cgz.bundles.fabric) {
+		isTransitive = false
+	}
+	modCompileOnly(cgz.bundles.fabric.compileOnly) {
+		isTransitive = false
+	}
+	modRuntimeOnly(cgz.bundles.fabric.runtimeOnly) {
+		isTransitive = false
 	}
 }
 
-tasks.withType<JavaCompile>().configureEach {
-	source(project(":common").sourceSets.getByName("main").allSource)
-}
+tasks {
+    processResources {
+        inputs.property("version", project.version)
 
-tasks.named<Jar>("sourcesJar").configure {
-	from(project(":common").sourceSets.getByName("main").allSource)
-}
+        filesMatching("fabric.mod.json") {
+            expand(project.properties)
+        }
+    }
 
-tasks.withType<Javadoc>().configureEach {
-	source(project(":common").sourceSets.getByName("main").allJava)
-}
+    jar {
+		archiveBaseName.set("${rootProject.property("modId")}-fabric")
+		archiveVersion.set(project.version.toString())
+        archiveClassifier.set("dev-slim")
+    }
 
-tasks.withType<ProcessResources>().configureEach {
-	from(project(":common").sourceSets.getByName("main").resources)
-	exclude("**/accesstransformer-nf.cfg")
+    shadowJar {
+        archiveClassifier.set("dev-shadow")
+		archiveBaseName.set("${rootProject.property("modId")}-fabric")
+		archiveVersion.set(project.version.toString())
+        configurations = listOf(shadowCommon)
+    }
+
+    remapJar {
+        dependsOn(shadowJar)
+        inputFile.set(shadowJar.flatMap { it.archiveFile })
+		archiveBaseName.set("${rootProject.property("modId")}-fabric")
+		archiveVersion.set(project.version.toString())
+        archiveVersion.set("${rootProject.version}")
+    }
 }

@@ -1,78 +1,90 @@
-import org.slf4j.event.Level
-
 plugins {
-	id("formatting")
 	id("conventions")
-	id("client-convention")
-
-	alias(client.plugins.moddevgradle)
+	id("formatting")
+	id("cgz-convention")
+	
+    id("com.gradleup.shadow")
+    id("dev.architectury.loom")
+    id("architectury-plugin")
 }
 
-val modId: String by project
-val mcVersion = client.versions.minecraft.asProvider().get()
-val parchmentMcVersion = client.versions.parchment.minecraft.get()
-val parchmentVersion = client.versions.parchment.asProvider().get()
-val neoforgeVersion = client.versions.neoforge.asProvider().get()
+version = cgz.versions.version.get()
 
-version = client.versions.version.get()
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
 
-base {
-	archivesName.set("${version}-neoforge-${mcVersion}-${modId}")
+loom {
+    enableTransitiveAccessWideners.set(true)
+    silentMojangMappingsLicense()
 }
 
 repositories {
-	maven("https://maven.impactdev.net/repository/development/")
-	maven("https://maven.blamejared.com/")
-	maven(url = "https://thedarkcolour.github.io/KotlinForForge/")
-	maven {
-		name = "Modrinth"
-		url = uri("https://api.modrinth.com/maven")
-	}
+    mavenCentral()
+    maven("https://hub.spigotmc.org/nexus/content/groups/public/")
+    maven("https://thedarkcolour.github.io/KotlinForForge/")
+    maven("https://maven.neoforged.net/releases/")
+}
+
+val shadowBundle: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
 }
 
 dependencies {
-	compileOnly(project(":common"))
-	implementation(client.bundles.neoforge)
-	compileOnly(client.bundles.neoforge.integrations.compileOnly)
-	runtimeOnly(client.bundles.neoforge.integrations.runtimeOnly)
-}
+	minecraft(cgz.minecraft)
+	mappings(loom.officialMojangMappings())
 
-neoForge {
-	version = neoforgeVersion
+	neoForge(cgz.neoforge)
 
-	accessTransformers.files.setFrom(project(":common").file("src/main/resources/META-INF/accesstransformer-nf.cfg"))
-	parchment.minecraftVersion.set(parchmentMcVersion)
-	parchment.mappingsVersion.set(parchmentVersion)
+	forgeRuntimeLibrary(cgz.neo.kotlin) {
+		exclude("net.neoforged.fancymodloader", "loader")
+	}
 
-	runs {
-		configureEach {
-			logLevel.set(Level.DEBUG)
-		}
+	implementation(project(":common", configuration = "namedElements"))
+	"developmentNeoForge"(project(":common", configuration = "namedElements"))
+	shadowBundle(project(":common", configuration = "transformProductionFabric"))
 
-		mods.create(modId).sourceSet(project.sourceSets.getByName("main"))
-
-		create("client") {
-			client()
-		}
+	modImplementation(cgz.bundles.neoforge) {
+		isTransitive = false
+	}
+	modCompileOnly(cgz.bundles.neoforge.compileOnly) {
+		isTransitive = false
+	}
+	modRuntimeOnly(cgz.bundles.neoforge.runtimeOnly) {
+		isTransitive = false
 	}
 }
 
-tasks.withType<Test>().configureEach {
-	enabled = false
-}
+tasks {
+    processResources {
+        inputs.property("version", project.version)
 
-tasks.named<JavaCompile>("compileJava").configure {
-	source(project(":common").sourceSets.getByName("main").allSource)
-}
+        filesMatching("META-INF/neoforge.mods.toml") {
+            expand(project.properties)
+        }
+    }
 
-tasks.named<Jar>("sourcesJar").configure {
-	from(project(":common").sourceSets.getByName("main").allSource)
-}
+    jar {
+		archiveBaseName.set("${rootProject.property("modId")}-neoforge")
+		archiveVersion.set(project.version.toString())
+        archiveClassifier.set("dev-slim")
+    }
 
-tasks.withType<Javadoc>().configureEach {
-	source(project(":common").sourceSets.getByName("main").allJava)
-}
+    shadowJar {
+        exclude("fabric.mod.json")
+        archiveClassifier.set("dev-shadow")
+		archiveBaseName.set("${rootProject.property("modId")}-neoforge")
+		archiveVersion.set(project.version.toString())
+        configurations = listOf(shadowBundle)
+    }
 
-tasks.withType<ProcessResources>().configureEach {
-	from(project(":common").sourceSets.getByName("main").resources)
+    remapJar {
+        dependsOn(shadowJar)
+        inputFile.set(shadowJar.flatMap { it.archiveFile })
+		archiveBaseName.set("${rootProject.property("modId")}-neoforge")
+		archiveVersion.set(project.version.toString())
+        archiveVersion.set("${rootProject.version}")
+    }
 }

@@ -1,13 +1,10 @@
 {
   "required": true,
-  "minVersion": "0.8",
   "package": "com.cobblegamez.common.mixin",
-  "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_21",
-  "client": [
+  "minVersion": "0.8",
+  "mixins": [
   ],
   "injectors": {
-    "defaultRequire": 1
   }
 }
-

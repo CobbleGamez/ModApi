@@ -1,51 +1,44 @@
 plugins {
-	id("formatting")
 	id("conventions")
-	id("client-convention")
-
-	alias(client.plugins.moddevgradle)
+	id("formatting")
+	id("cgz-convention")
+	
+    id("dev.architectury.loom")
+    id("architectury-plugin")
 }
 
-val modId: String by project
-val mcVersion = client.versions.minecraft.asProvider().get()
+version = cgz.versions.version.get()
 
-version = client.versions.version.get()
-
-base {
-	archivesName.set("${version}-common-${mcVersion}-${modId}")
+architectury {
+    common("neoforge", "fabric")
 }
 
-repositories {
-	maven("https://maven.impactdev.net/repository/development/")
-	maven("https://maven.blamejared.com/")
-	maven {
-		name = "Modrinth"
-		url = uri("https://api.modrinth.com/maven")
-	}
+loom {
+    silentMojangMappingsLicense()
 }
 
 dependencies {
-	implementation(core.bundles.kotlin)
-	compileOnly(client.mixin)
-	compileOnly(client.mixinextras.common)
+	minecraft(cgz.minecraft)
+	mappings(loom.officialMojangMappings())
+
 	implementation("com.cobblegamez:core")
-	compileOnlyApi(client.jei.api)
-	implementation(client.bundles.common) {
+	
+	modImplementation(cgz.bundles.common) {
 		isTransitive = false
 	}
-	compileOnly(client.bundles.common.integrations.compileOnly) {
+	modCompileOnly(cgz.bundles.common.compileOnly) {
 		isTransitive = false
 	}
-	runtimeOnly(client.bundles.common.integrations.runtimeOnly) {
+	modRuntimeOnly(cgz.bundles.common.runtimeOnly) {
 		isTransitive = false
 	}
-}
 
-neoForge {
-	neoFormVersion = client.versions.neoform.get()
-	validateAccessTransformers.set(true)
-	accessTransformers.files.setFrom("src/main/resources/META-INF/accesstransformer-nf.cfg")
+	// Database TODO: Move to versions.toml
+	implementation("com.zaxxer:HikariCP:7.0.2") {
+		exclude(group = "org.slf4j", module = "slf4j-api")
+	}
 
-	parchment.minecraftVersion.set(client.versions.parchment.minecraft.get())
-	parchment.mappingsVersion.set(client.versions.parchment.asProvider().get())
+	implementation("org.mariadb.jdbc:mariadb-java-client:3.5.7") {
+		exclude(group = "org.slf4j", module = "slf4j-api")
+	}
 }
