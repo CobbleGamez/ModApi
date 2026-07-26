@@ -21,6 +21,18 @@
         "adapter": "kotlin",
         "value": "com.cobblegamez.fabric.client.CGZFabricClient"
       }
+    ],
+    "modmenu": [
+      {
+        "adapter": "kotlin",
+        "value": "com.cobblegamez.fabric.client.integration.modmenu.CGZModMenu"
+      }
+    ],
+    "jei_mod_plugin": [
+      {
+        "adapter": "kotlin",
+        "value": "com.cobblegamez.common.client.integration.jei.CGZJeiPlugin"
+      }
     ]
   },
   "mixins": [
@@ -33,6 +45,15 @@
     "fabric-api": "*",
     "minecraft": "${minecraft_version}",
     "java": ">=21"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.curseforge": "https://www.curseforge.com/minecraft/mc-mods/cobblemon",
+        "modmenu.modrinth": "https://modrinth.com/mod/cobblemon",
+        "modmenu.discord": "https://discord.gg/cobblemon"
+      }
+    }
   }
 }
   

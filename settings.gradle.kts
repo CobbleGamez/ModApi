@@ -1,7 +1,7 @@
 dependencyResolutionManagement {
 	versionCatalogs {
-		create("cgz") {
-			from(files("gradle/cgz.libs.versions.toml"))
+		create("client") {
+			from(files("gradle/client.libs.versions.toml"))
 		}
 		create("core") {
 			from(files("Core/gradle/core.libs.versions.toml"))
@@ -16,7 +16,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 	includeBuild("Core/gradle/core-build-logic")
-	includeBuild("gradle/cgz-build-logic")
+	includeBuild("gradle/client-build-logic")
 }
 
 

@@ -8,7 +8,7 @@ kotlin {
 
 dependencies {
 	implementation(core.kotlinGradlePlugin)
-	implementation(cgz.architecturyLib)
+	implementation(client.architecturyLib)
 	implementation(core.bundles.formatting)
 	implementation("com.cobblegamez:core-build-logic")
 }

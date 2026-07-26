@@ -1,13 +1,13 @@
 plugins {
 	id("conventions")
 	id("formatting")
-	id("cgz-convention")
+	id("client-convention")
 	
     id("dev.architectury.loom")
     id("architectury-plugin")
 }
 
-version = cgz.versions.version.get()
+version = client.versions.version.get()
 
 architectury {
     common("neoforge", "fabric")
@@ -18,18 +18,18 @@ loom {
 }
 
 dependencies {
-	minecraft(cgz.minecraft)
+	minecraft(client.minecraft)
 	mappings(loom.officialMojangMappings())
 
 	implementation("com.cobblegamez:core")
 	
-	modImplementation(cgz.bundles.common) {
+	modImplementation(client.bundles.common) {
 		isTransitive = false
 	}
-	modCompileOnly(cgz.bundles.common.compileOnly) {
+	modCompileOnly(client.bundles.common.compileOnly) {
 		isTransitive = false
 	}
-	modRuntimeOnly(cgz.bundles.common.runtimeOnly) {
+	modRuntimeOnly(client.bundles.common.runtimeOnly) {
 		isTransitive = false
 	}
 

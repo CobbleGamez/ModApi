@@ -1,14 +1,14 @@
 plugins {
 	id("conventions")
 	id("formatting")
-	id("cgz-convention")
+	id("client-convention")
 	
     id("com.gradleup.shadow")
     id("dev.architectury.loom")
     id("architectury-plugin")
 }
 
-version = cgz.versions.version.get()
+version = client.versions.version.get()
 
 architectury {
     platformSetupLoomIde()
@@ -26,23 +26,23 @@ loom {
 val shadowCommon: Configuration = configurations.maybeCreate("shadowCommon")
 
 dependencies {
-	minecraft(cgz.minecraft)
+	minecraft(client.minecraft)
 	mappings(loom.officialMojangMappings())
 
-	modImplementation(cgz.fabric)
-	modApi(cgz.fabric.api)
+	modImplementation(client.fabric)
+	modApi(client.fabric.api)
 
 	implementation(project(":common", configuration = "namedElements"))
 	"developmentFabric"(project(":common", configuration = "namedElements"))
 	shadowCommon(project(":common", configuration = "transformProductionFabric"))
 
-	modImplementation(cgz.bundles.fabric) {
+	modImplementation(client.bundles.fabric) {
 		isTransitive = false
 	}
-	modCompileOnly(cgz.bundles.fabric.compileOnly) {
+	modCompileOnly(client.bundles.fabric.compileOnly) {
 		isTransitive = false
 	}
-	modRuntimeOnly(cgz.bundles.fabric.runtimeOnly) {
+	modRuntimeOnly(client.bundles.fabric.runtimeOnly) {
 		isTransitive = false
 	}
 }

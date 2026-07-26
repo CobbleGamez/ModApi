@@ -5,10 +5,10 @@ plugins {
 }
 
 val versions = project.requireCatalogVersions(
-	"cgz" to "version",
-	"cgz" to "minecraft",
-	"cgz" to "fabric-api",
-	"cgz" to "fabric",
+	"client" to "version",
+	"client" to "minecraft",
+	"client" to "fabric-api",
+	"client" to "fabric",
 )
 
 val modId: String by project

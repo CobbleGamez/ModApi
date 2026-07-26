@@ -10,8 +10,8 @@ dependencyResolutionManagement {
 	}
 
 	versionCatalogs {
-		create("cgz") {
-			from(files("../cgz.libs.versions.toml"))
+		create("client") {
+			from(files("../client.libs.versions.toml"))
 		}
 		create("core") {
 			from(files("../../Core/gradle/core.libs.versions.toml"))
@@ -25,4 +25,4 @@ dependencyResolutionManagement {
 	}
 }
 
-rootProject.name = "cgz-build-logic"
+rootProject.name = "client-build-logic"

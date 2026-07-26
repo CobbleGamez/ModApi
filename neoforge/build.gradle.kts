@@ -1,14 +1,14 @@
 plugins {
 	id("conventions")
 	id("formatting")
-	id("cgz-convention")
+	id("client-convention")
 	
     id("com.gradleup.shadow")
     id("dev.architectury.loom")
     id("architectury-plugin")
 }
 
-version = cgz.versions.version.get()
+version = client.versions.version.get()
 
 architectury {
     platformSetupLoomIde()
@@ -33,12 +33,12 @@ val shadowBundle: Configuration by configurations.creating {
 }
 
 dependencies {
-	minecraft(cgz.minecraft)
+	minecraft(client.minecraft)
 	mappings(loom.officialMojangMappings())
 
-	neoForge(cgz.neoforge)
+	neoForge(client.neoforge)
 
-	forgeRuntimeLibrary(cgz.neo.kotlin) {
+	forgeRuntimeLibrary(client.neo.kotlin) {
 		exclude("net.neoforged.fancymodloader", "loader")
 	}
 
@@ -46,13 +46,13 @@ dependencies {
 	"developmentNeoForge"(project(":common", configuration = "namedElements"))
 	shadowBundle(project(":common", configuration = "transformProductionFabric"))
 
-	modImplementation(cgz.bundles.neoforge) {
+	modImplementation(client.bundles.neoforge) {
 		isTransitive = false
 	}
-	modCompileOnly(cgz.bundles.neoforge.compileOnly) {
+	modCompileOnly(client.bundles.neoforge.compileOnly) {
 		isTransitive = false
 	}
-	modRuntimeOnly(cgz.bundles.neoforge.runtimeOnly) {
+	modRuntimeOnly(client.bundles.neoforge.runtimeOnly) {
 		isTransitive = false
 	}
 }
