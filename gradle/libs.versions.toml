@@ -1,0 +1,30 @@
+[versions]
+# Cobblemon
+cobblemon = "1.8.4+1.21.1"
+
+# Fabric
+fabric-permissions = "0.3.1"
+
+# Client
+jei-api = "19.22.1.316"
+
+[libraries]
+# Common
+cobblemon = { module = "com.cobblemon:mod", version.ref = "cobblemon" }
+jei-api = { group = "mezz.jei", name = "jei-1.21.1-common-api", version.ref = "jei-api" }
+
+# Fabric
+fabric-cobblemon = { module = "com.cobblemon:fabric", version.ref = "cobblemon" }
+fabric-permissions-api = { module = "me.lucko:fabric-permissions-api", version.ref = "fabric-permissions" }
+
+# Neoforge
+neo-cobblemon = { module = "com.cobblemon:mod", version.ref = "cobblemon" }
+
+
+[bundles]
+common = ["cobblemon"]
+common-compileOnly = ["jei-api"]
+
+fabric = ["fabric-permissions-api", "fabric-cobblemon"]
+
+neoforge = ["neo-cobblemon"]

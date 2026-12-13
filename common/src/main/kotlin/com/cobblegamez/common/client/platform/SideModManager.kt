@@ -3,7 +3,7 @@ package com.cobblegamez.common.client.platform
 import com.cobblegamez.common.CGZConstants
 import com.cobblegamez.common.client.CGZClient
 import com.cobblegamez.common.client.api.contract.CGZPlugin
-import com.cobblegamez.common.client.api_constract_impl.CGZClientApiImpl
+import com.cobblegamez.common.client.api_impl.CGZClientApiImpl
 import net.minecraft.network.chat.Component
 import java.util.Collections
 
