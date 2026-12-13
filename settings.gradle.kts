@@ -4,7 +4,7 @@ dependencyResolutionManagement {
 			from(files("gradle/client.libs.versions.toml"))
 		}
 		create("core") {
-			from(files("Core/gradle/core.libs.versions.toml"))
+			from(files("../Core/gradle/core.libs.versions.toml"))
 		}
 	}
 }
@@ -15,7 +15,7 @@ pluginManagement {
         maven("https://maven.neoforged.net/releases/")
         gradlePluginPortal()
     }
-	includeBuild("Core/gradle/core-build-logic")
+	includeBuild("../Core/gradle/core-build-logic")
 	includeBuild("gradle/client-build-logic")
 }
 
@@ -27,7 +27,7 @@ plugins {
 // This should match the folder name of the project, or else IDEA may complain (see https://youtrack.jetbrains.com/issue/IDEA-317606)
 rootProject.name = "CobbleGameZ-ModApi"
 
-includeBuild("Core") {
+includeBuild("../Core") {
 	dependencySubstitution {
 		substitute(module("com.cobblegamez:core"))
 			.using(project(":core"))

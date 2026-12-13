@@ -14,10 +14,10 @@ dependencyResolutionManagement {
 			from(files("../client.libs.versions.toml"))
 		}
 		create("core") {
-			from(files("../../Core/gradle/core.libs.versions.toml"))
+			from(files("../../../Core/gradle/core.libs.versions.toml"))
 		}
 	}
-	includeBuild("../../Core/gradle/core-build-logic") {
+	includeBuild("../../../Core/gradle/core-build-logic") {
 		dependencySubstitution {
 			substitute(module("com.cobblegamez:core-build-logic"))
 				.using(project(":"))
