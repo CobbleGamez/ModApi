@@ -5,7 +5,7 @@ package com.cobblegamez.common.client.api.contract
  * Apply this to your mod's entry annotation so the runtime recognizes it.
  *
  * @author MeAlam
- * @since 1.0.0
+ * @since July 20, 2026
  */
 @MustBeDocumented
 @Target(AnnotationTarget.ANNOTATION_CLASS)

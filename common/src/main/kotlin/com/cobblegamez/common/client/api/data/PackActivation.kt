@@ -1,19 +1,14 @@
 package com.cobblegamez.common.client.api.data
 
+/**
+ * How a built-in pack starts: `DISABLED` starts disabled, `ENABLED` starts enabled, and `ALWAYS_ENABLED` is always
+ * enabled (players can reorder it but not remove it).
+ *
+ * @author MeAlam
+ * @since July 20, 2026
+ */
 enum class PackActivation {
-	/**
-	 * The resource pack will start disabled.
-	 */
 	DISABLED,
-
-	/**
-	 * The resource pack will start enabled.
-	 */
 	ENABLED,
-
-	/**
-	 * The resource pack will always be enabled.
-	 * The user can reorder it but cannot remove it.
-	 */
 	ALWAYS_ENABLED,
 }

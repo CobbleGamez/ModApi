@@ -3,28 +3,17 @@ package com.cobblegamez.common.data
 import net.minecraft.server.packs.PackType
 
 /**
- * Represents the folder classification for a pack, mapped to its filesystem prefix.
+ * The folder a built-in pack is stored in: resource packs under `resourcepacks/`, data packs under `datapacks/`.
  *
- * Each constant corresponds to a category of Minecraft pack and carries the
- * directory prefix used when resolving pack locations on disk. Use [from]
- * to derive the appropriate folder from a [PackType].
+ * @author MeAlam
+ * @since July 20, 2026
  */
 enum class PackFolder(val prefix: String) {
-
-	/** Resource packs, stored under `resourcepacks/`. */
 	RESOURCE("resourcepacks/"),
-
-	/** Data packs, stored under `datapacks/`. */
 	DATA("datapacks/"),
 	;
 
 	companion object {
-		/**
-		 * Returns the [PackFolder] corresponding to the given [PackType].
-		 *
-		 * @param pType the pack type to map
-		 * @return the corresponding [PackFolder]
-		 */
 		@JvmStatic
 		fun from(pType: PackType): PackFolder = when (pType) {
 			PackType.CLIENT_RESOURCES -> RESOURCE

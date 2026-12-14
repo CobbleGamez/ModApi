@@ -9,12 +9,17 @@ import mezz.jei.api.registration.IRecipeRegistration
 import mezz.jei.api.runtime.IJeiRuntime
 import net.minecraft.resources.ResourceLocation
 
+// TODO: Add the JEI providers to jeiProviders once there are any.
+/**
+ * The JEI plugin of the client API: registers the categories, recipes and catalysts of every [CGZJeiProvider].
+ *
+ * @author MeAlam
+ * @since July 20, 2026
+ */
 @JeiPlugin
 class CGZJeiPlugin : IModPlugin {
 
-	private val jeiProviders: Set<CGZJeiProvider> = setOf(
-		// Add your JeiProviders here
-	)
+	private val jeiProviders: Set<CGZJeiProvider> = setOf()
 
 	override fun getPluginUid(): ResourceLocation = ID
 
@@ -42,6 +47,6 @@ class CGZJeiPlugin : IModPlugin {
 
 	companion object {
 		var jeiRuntime: IJeiRuntime? = null
-		val ID = modResource("jei_plugin")
+		val ID: ResourceLocation = modResource("jei_plugin")
 	}
 }
