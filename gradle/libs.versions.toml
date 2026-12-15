@@ -7,12 +7,14 @@ fabric-permissions = "0.3.1"
 
 # Client
 jei-api = "19.22.1.316"
+emi = "1.1.24+1.21.1"
 mod-menu = "11.0.3"
 
 [libraries]
 # Common
 cobblemon = { module = "com.cobblemon:mod", version.ref = "cobblemon" }
 jei-api = { group = "mezz.jei", name = "jei-1.21.1-common-api", version.ref = "jei-api" }
+emi-xplat = { group = "dev.emi", name = "emi-xplat-intermediary", version.ref = "emi" }
 
 # Fabric
 fabric-cobblemon = { module = "com.cobblemon:fabric", version.ref = "cobblemon" }
@@ -25,7 +27,7 @@ neo-cobblemon = { module = "com.cobblemon:mod", version.ref = "cobblemon" }
 
 [bundles]
 common = ["cobblemon"]
-common-compileOnly = ["jei-api"]
+common-compileOnly = ["jei-api", "emi-xplat"]
 
 fabric = ["fabric-permissions-api", "fabric-cobblemon"]
 fabric-compileOnly = [ "mod-menu" ]

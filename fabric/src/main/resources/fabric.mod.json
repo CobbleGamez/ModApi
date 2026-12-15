@@ -28,6 +28,12 @@
         "value": "com.cobblegamez.fabric.client.integration.modmenu.CGZModMenu"
       }
     ],
+    "emi": [
+      {
+        "adapter": "default",
+        "value": "com.cobblegamez.common.client.integration.emi.CGZEmiPlugin"
+      }
+    ],
     "jei_mod_plugin": [
       {
         "adapter": "kotlin",

@@ -4,6 +4,7 @@ plugins {
 
 repositories {
 	maven("https://maven.blamejared.com/")
+	maven("https://repo.sleeping.town/")
 }
 
 dependencies {
