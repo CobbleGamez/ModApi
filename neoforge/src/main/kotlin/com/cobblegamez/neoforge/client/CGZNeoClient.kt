@@ -6,6 +6,8 @@ import com.cobblegamez.common.client.CGZPack
 import com.cobblegamez.common.client.api.contract.CGZPlugin
 import com.cobblegamez.common.client.api.contract.CGZPluginEntry
 import com.cobblegamez.common.client.api.data.PackActivation
+import com.cobblegamez.common.client.network.ItemGuideCache
+import com.cobblegamez.common.client.network.ItemGuidePayload
 import com.cobblegamez.common.data.PackFolder
 import com.cobblegamez.common.modResource
 import com.cobblemon.mod.common.Cobblemon
@@ -24,7 +26,11 @@ import net.neoforged.api.distmarker.OnlyIn
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.ModList
 import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent
+import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.AddPackFindersEvent
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
+import net.neoforged.neoforge.network.handling.IPayloadContext
 import net.neoforged.neoforgespi.language.IModInfo
 import net.neoforged.neoforgespi.language.ModFileScanData
 import org.slf4j.Logger
@@ -35,8 +41,8 @@ import java.util.Optional
 
 // TODO: Call the shared client lifecycle (CGZClient.preInitialize and initialize) like the Fabric client does.
 /**
- * The NeoForge client entrypoint of the client API: registers the built-in packs and loads client plugins marked
- * with [CGZPluginEntry].
+ * The NeoForge client entrypoint of the client API: registers the payloads and built-in packs and loads client
+ * plugins marked with [CGZPluginEntry].
  *
  * @author MeAlam
  * @since July 20, 2026
@@ -46,6 +52,14 @@ import java.util.Optional
 class CGZNeoClient : CGZClientImplementation {
 	init {
 		MOD_BUS.addListener(::onAddPackFindersEvent)
+		MOD_BUS.addListener(::onRegisterPayloads)
+		NeoForge.EVENT_BUS.addListener { _: ClientPlayerNetworkEvent.LoggingOut -> ItemGuideCache.clear() }
+	}
+
+	private fun onRegisterPayloads(event: RegisterPayloadHandlersEvent) {
+		event.registrar(PAYLOAD_VERSION).optional().playToClient(ItemGuidePayload.TYPE, ItemGuidePayload.CODEC) { payload: ItemGuidePayload, _: IPayloadContext ->
+			ItemGuideCache.receive(payload)
+		}
 	}
 
 	fun onAddPackFindersEvent(event: AddPackFindersEvent) {
@@ -117,6 +131,8 @@ class CGZNeoClient : CGZClientImplementation {
 	}
 
 	companion object {
+		private const val PAYLOAD_VERSION: String = "1"
+
 		private val logger: Logger = LoggerFactory.getLogger(CGZNeoClient::class.java)
 	}
 }

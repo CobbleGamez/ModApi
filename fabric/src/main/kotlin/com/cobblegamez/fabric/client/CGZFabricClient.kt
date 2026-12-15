@@ -5,6 +5,8 @@ import com.cobblegamez.common.client.CGZClient
 import com.cobblegamez.common.client.CGZClientImplementation
 import com.cobblegamez.common.client.CGZPack
 import com.cobblegamez.common.client.api.contract.CGZPlugin
+import com.cobblegamez.common.client.network.ItemGuideCache
+import com.cobblegamez.common.client.network.ItemGuidePayload
 import com.cobblegamez.common.data.PackFolder
 import com.cobblegamez.common.modResource
 import com.cobblegamez.fabric.FabricToCommon
@@ -12,18 +14,23 @@ import com.cobblemon.mod.common.Cobblemon
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType
 import net.fabricmc.fabric.impl.resource.loader.ResourceManagerHelperImpl
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.ModContainer
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer
+import net.minecraft.client.Minecraft
+import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.resources.ResourceLocation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 /**
- * The Fabric client entrypoint of the client API: registers the built-in packs and loads client plugins from the
- * `cobblegamez` entrypoint.
+ * The Fabric client entrypoint of the client API: registers the payloads and built-in packs and loads client plugins
+ * from the `cobblegamez` entrypoint.
  *
  * @author MeAlam
  * @since July 20, 2026
@@ -34,8 +41,17 @@ class CGZFabricClient :
 	CGZClientImplementation {
 	override fun onInitializeClient() {
 		CGZClient.preInitialize(this)
+		registerPayloads()
 		registerBuiltinPacks()
 		CGZClient.initialize()
+	}
+
+	private fun registerPayloads() {
+		PayloadTypeRegistry.playS2C().register(ItemGuidePayload.TYPE, ItemGuidePayload.CODEC)
+		ClientPlayNetworking.registerGlobalReceiver(ItemGuidePayload.TYPE) { payload: ItemGuidePayload, _: ClientPlayNetworking.Context ->
+			ItemGuideCache.receive(payload)
+		}
+		ClientPlayConnectionEvents.DISCONNECT.register { _: ClientPacketListener, _: Minecraft -> ItemGuideCache.clear() }
 	}
 
 	private fun registerBuiltinPacks() {

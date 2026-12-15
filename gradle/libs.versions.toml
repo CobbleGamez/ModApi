@@ -7,6 +7,7 @@ fabric-permissions = "0.3.1"
 
 # Client
 jei-api = "19.22.1.316"
+mod-menu = "11.0.3"
 
 [libraries]
 # Common
@@ -16,6 +17,7 @@ jei-api = { group = "mezz.jei", name = "jei-1.21.1-common-api", version.ref = "j
 # Fabric
 fabric-cobblemon = { module = "com.cobblemon:fabric", version.ref = "cobblemon" }
 fabric-permissions-api = { module = "me.lucko:fabric-permissions-api", version.ref = "fabric-permissions" }
+mod-menu = { group = "com.terraformersmc", name = "modmenu", version.ref = "mod-menu" }
 
 # Neoforge
 neo-cobblemon = { module = "com.cobblemon:mod", version.ref = "cobblemon" }
@@ -26,5 +28,6 @@ common = ["cobblemon"]
 common-compileOnly = ["jei-api"]
 
 fabric = ["fabric-permissions-api", "fabric-cobblemon"]
+fabric-compileOnly = [ "mod-menu" ]
 
 neoforge = ["neo-cobblemon"]
