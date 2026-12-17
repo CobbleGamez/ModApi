@@ -15,7 +15,8 @@ import java.nio.file.Path
 /**
  * Remembers which base items servers used for their custom items, in `config/cobblegamez/jei_base_items.txt`. Recipe
  * viewers register their subtype rules before the server's item list arrives, so they read this file to know which
- * items to split up; a base item seen for the first time is split from the next join on.
+ * items to split up; a base item seen for the first time is split from the next join on. When the list is full the
+ * items seen longest ago are dropped first.
  *
  * @author MeAlam
  * @since December 15, 2026
@@ -45,12 +46,12 @@ object ItemGuideBaseItems {
 
 	fun remember(items: Collection<Item>) {
 		val known: Set<Item> = load()
-		val all: Set<Item> = known + items
-		if (all == known) return
+		if (known.containsAll(items)) return
+		val all: List<Item> = ((known - items.toSet()) + items).toList().takeLast(MAX_ITEMS)
 		val path: Path = file
 		try {
 			Files.createDirectories(path.parent)
-			Files.write(path, all.take(MAX_ITEMS).map { BuiltInRegistries.ITEM.getKey(it).toString() }, StandardCharsets.UTF_8)
+			Files.write(path, all.map { BuiltInRegistries.ITEM.getKey(it).toString() }, StandardCharsets.UTF_8)
 		} catch (ex: IOException) {
 			logger.warn("Could not write {}", path, ex)
 		}

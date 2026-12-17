@@ -1,6 +1,7 @@
 package com.cobblegamez.neoforge.client
 
 import com.cobblegamez.common.CGZConstants
+import com.cobblegamez.common.client.CGZClient
 import com.cobblegamez.common.client.CGZClientImplementation
 import com.cobblegamez.common.client.CGZPack
 import com.cobblegamez.common.client.api.contract.CGZPlugin
@@ -39,7 +40,6 @@ import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
 import java.nio.file.Path
 import java.util.Optional
 
-// TODO: Call the shared client lifecycle (CGZClient.preInitialize and initialize) like the Fabric client does.
 /**
  * The NeoForge client entrypoint of the client API: registers the payloads and built-in packs and loads client
  * plugins marked with [CGZPluginEntry].
@@ -51,9 +51,11 @@ import java.util.Optional
 @Mod(value = CGZConstants.MOD_ID, dist = [Dist.CLIENT])
 class CGZNeoClient : CGZClientImplementation {
 	init {
+		CGZClient.preInitialize(this)
 		MOD_BUS.addListener(::onAddPackFindersEvent)
 		MOD_BUS.addListener(::onRegisterPayloads)
 		NeoForge.EVENT_BUS.addListener { _: ClientPlayerNetworkEvent.LoggingOut -> ItemGuideCache.clear() }
+		CGZClient.initialize()
 	}
 
 	private fun onRegisterPayloads(event: RegisterPayloadHandlersEvent) {
