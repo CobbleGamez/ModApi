@@ -1,17 +1,23 @@
 package com.cobblegamez.neoforge.client
 
 import com.cobblegamez.common.CGZConstants
+import com.cobblegamez.common.ResourceLocations
 import com.cobblegamez.common.client.CGZClient
 import com.cobblegamez.common.client.CGZClientImplementation
 import com.cobblegamez.common.client.CGZPack
 import com.cobblegamez.common.client.api.contract.CGZPlugin
 import com.cobblegamez.common.client.api.contract.CGZPluginEntry
 import com.cobblegamez.common.client.api.data.PackActivation
+import com.cobblegamez.common.client.network.BotScreenPayload
 import com.cobblegamez.common.client.network.ItemGuideCache
 import com.cobblegamez.common.client.network.ItemGuidePayload
+import com.cobblegamez.common.client.spy.BotSpyOverlay
 import com.cobblegamez.common.data.PackFolder
 import com.cobblegamez.common.modResource
 import com.cobblemon.mod.common.Cobblemon
+import net.minecraft.client.DeltaTracker
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.LayeredDraw
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.PackLocationInfo
 import net.minecraft.server.packs.PackSelectionConfig
@@ -28,6 +34,7 @@ import net.neoforged.fml.ModContainer
 import net.neoforged.fml.ModList
 import net.neoforged.fml.common.Mod
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.AddPackFindersEvent
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
@@ -41,8 +48,8 @@ import java.nio.file.Path
 import java.util.Optional
 
 /**
- * The NeoForge client entrypoint of the client API: registers the payloads and built-in packs and loads client
- * plugins marked with [CGZPluginEntry].
+ * The NeoForge client entrypoint of the client API: registers the payloads, the test bot spy overlay and built-in
+ * packs and loads client plugins marked with [CGZPluginEntry].
  *
  * @author MeAlam
  * @since July 20, 2026
@@ -54,7 +61,11 @@ class CGZNeoClient : CGZClientImplementation {
 		CGZClient.preInitialize(this)
 		MOD_BUS.addListener(::onAddPackFindersEvent)
 		MOD_BUS.addListener(::onRegisterPayloads)
-		NeoForge.EVENT_BUS.addListener { _: ClientPlayerNetworkEvent.LoggingOut -> ItemGuideCache.clear() }
+		MOD_BUS.addListener(::onRegisterGuiLayers)
+		NeoForge.EVENT_BUS.addListener { _: ClientPlayerNetworkEvent.LoggingOut ->
+			ItemGuideCache.clear()
+			BotSpyOverlay.clear()
+		}
 		CGZClient.initialize()
 	}
 
@@ -62,6 +73,13 @@ class CGZNeoClient : CGZClientImplementation {
 		event.registrar(PAYLOAD_VERSION).optional().playToClient(ItemGuidePayload.TYPE, ItemGuidePayload.CODEC) { payload: ItemGuidePayload, _: IPayloadContext ->
 			ItemGuideCache.receive(payload)
 		}
+		event.registrar(PAYLOAD_VERSION).optional().playToClient(BotScreenPayload.TYPE, BotScreenPayload.CODEC) { payload: BotScreenPayload, _: IPayloadContext ->
+			BotSpyOverlay.receive(payload)
+		}
+	}
+
+	private fun onRegisterGuiLayers(event: RegisterGuiLayersEvent) {
+		event.registerAboveAll(ResourceLocations.of("bot_spy"), LayeredDraw.Layer { graphics: GuiGraphics, _: DeltaTracker -> BotSpyOverlay.render(graphics) })
 	}
 
 	fun onAddPackFindersEvent(event: AddPackFindersEvent) {
