@@ -5,10 +5,8 @@ import com.cobblegamez.common.client.CGZClient
 import com.cobblegamez.common.client.CGZClientImplementation
 import com.cobblegamez.common.client.CGZPack
 import com.cobblegamez.common.client.api.contract.CGZPlugin
-import com.cobblegamez.common.client.network.BotScreenPayload
 import com.cobblegamez.common.client.network.ItemGuideCache
 import com.cobblegamez.common.client.network.ItemGuidePayload
-import com.cobblegamez.common.client.spy.BotSpyOverlay
 import com.cobblegamez.common.data.PackFolder
 import com.cobblegamez.common.modResource
 import com.cobblegamez.fabric.FabricToCommon
@@ -18,23 +16,20 @@ import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType
 import net.fabricmc.fabric.impl.resource.loader.ResourceManagerHelperImpl
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.ModContainer
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer
-import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
-import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.resources.ResourceLocation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
 /**
- * The Fabric client entrypoint of the client API: registers the payloads, the test bot spy overlay and built-in packs
+ * The Fabric client entrypoint of the client API: registers the payloads and built-in packs
  * and loads client plugins from the `cobblegamez` entrypoint.
  *
  * @author MeAlam
@@ -56,14 +51,8 @@ class CGZFabricClient :
 		ClientPlayNetworking.registerGlobalReceiver(ItemGuidePayload.TYPE) { payload: ItemGuidePayload, _: ClientPlayNetworking.Context ->
 			ItemGuideCache.receive(payload)
 		}
-		PayloadTypeRegistry.playS2C().register(BotScreenPayload.TYPE, BotScreenPayload.CODEC)
-		ClientPlayNetworking.registerGlobalReceiver(BotScreenPayload.TYPE) { payload: BotScreenPayload, _: ClientPlayNetworking.Context ->
-			BotSpyOverlay.receive(payload)
-		}
-		HudRenderCallback.EVENT.register { graphics: GuiGraphics, _: DeltaTracker -> BotSpyOverlay.render(graphics) }
 		ClientPlayConnectionEvents.DISCONNECT.register { _: ClientPacketListener, _: Minecraft ->
 			ItemGuideCache.clear()
-			BotSpyOverlay.clear()
 		}
 	}
 
