@@ -8,7 +8,8 @@ import net.minecraft.world.item.ItemStack
 
 /**
  * The server's list of custom items with how to obtain them, sent on join. The wire format must match the server's
- * copy of this payload in CobbleGameZ.
+ * copy of this payload in CobbleGameZ. Entries and lines above the limits are read and dropped, so the rest of the
+ * packet stays readable.
  *
  * @author MeAlam
  * @since December 15, 2026
@@ -38,13 +39,18 @@ data class ItemGuidePayload(val entries: List<ItemGuideEntry>) : CustomPacketPay
 		}
 
 		private fun read(buf: RegistryFriendlyByteBuf): ItemGuidePayload {
-			val size: Int = buf.readVarInt().coerceIn(0, MAX_ENTRIES)
-			val entries: List<ItemGuideEntry> = List(size) {
+			val entries: List<ItemGuideEntry> = readList(buf, MAX_ENTRIES) {
 				val stack: ItemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf)
-				val lines: List<String> = List(buf.readVarInt().coerceIn(0, MAX_LINES)) { buf.readUtf() }
-				ItemGuideEntry(stack, lines)
+				ItemGuideEntry(stack, readList(buf, MAX_LINES) { buf.readUtf() })
 			}
 			return ItemGuidePayload(entries)
+		}
+
+		private fun <T> readList(buf: RegistryFriendlyByteBuf, limit: Int, readElement: () -> T): List<T> {
+			val size: Int = buf.readVarInt()
+			val kept: List<T> = List(size.coerceIn(0, limit)) { readElement() }
+			repeat(size - kept.size) { readElement() }
+			return kept
 		}
 	}
 }

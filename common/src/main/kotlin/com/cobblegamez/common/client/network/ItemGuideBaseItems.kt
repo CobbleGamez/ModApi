@@ -1,5 +1,6 @@
 package com.cobblegamez.common.client.network
 
+import net.minecraft.Util
 import net.minecraft.client.Minecraft
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation
@@ -16,7 +17,8 @@ import java.nio.file.Path
  * Remembers which base items servers used for their custom items, in `config/cobblegamez/jei_base_items.txt`. Recipe
  * viewers register their subtype rules before the server's item list arrives, so they read this file to know which
  * items to split up; a base item seen for the first time is split from the next join on. When the list is full the
- * items seen longest ago are dropped first.
+ * items seen longest ago are dropped first. New items are written on Minecraft's IO threads, which finish their work
+ * before the game closes.
  *
  * @author MeAlam
  * @since December 15, 2026
@@ -29,6 +31,7 @@ object ItemGuideBaseItems {
 	private val file: Path
 		get() = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("cobblegamez").resolve("jei_base_items.txt")
 
+	@Synchronized
 	fun load(): Set<Item> {
 		val path: Path = file
 		if (!Files.exists(path)) return emptySet()
@@ -45,6 +48,11 @@ object ItemGuideBaseItems {
 	}
 
 	fun remember(items: Collection<Item>) {
+		Util.ioPool().execute { write(items) }
+	}
+
+	@Synchronized
+	private fun write(items: Collection<Item>) {
 		val known: Set<Item> = load()
 		if (known.containsAll(items)) return
 		val all: List<Item> = ((known - items.toSet()) + items).toList().takeLast(MAX_ITEMS)
