@@ -1,6 +1,6 @@
 modLoader = "kotlinforforge"
 loaderVersion = "[5.3,)"
-issueTrackerURL = "X"
+issueTrackerURL = "https://www.cobblegamez.com/bugs"
 
 [[mods]]
 modId = "${mod_id}"
@@ -8,7 +8,7 @@ version = "${version}"
 displayName = "${mod_display_name}"
 # A URL to query for updates for this mod. See the JSON update specification https://docs.neoforged.net/docs/misc/updatechecker/
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
-displayURL = "X"
+displayURL = "https://www.cobblegamez.com"
 logoFile = "logo.png"
 license = "${mod_license}"
 credits = "CobbleGameZ Dev Team!"

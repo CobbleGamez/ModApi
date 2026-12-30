@@ -17,11 +17,11 @@ object ResourceLocations {
 		val location: ResourceLocation? = if (path.contains(':')) {
 			ResourceLocation.tryParse(path)
 		} else {
-			ResourceLocation.tryBuild(CGZConstants.MOD_ID, path)
+			ResourceLocation.tryBuild(CGZConstants.NAMESPACE, path)
 		}
 		if (location == null) {
-			logger.warn("Invalid resource location '{}', using {}:invalid", path, CGZConstants.MOD_ID)
-			return ResourceLocation.fromNamespaceAndPath(CGZConstants.MOD_ID, "invalid")
+			logger.warn("Invalid resource location '{}', using {}:invalid", path, CGZConstants.NAMESPACE)
+			return ResourceLocation.fromNamespaceAndPath(CGZConstants.NAMESPACE, "invalid")
 		}
 		return location
 	}

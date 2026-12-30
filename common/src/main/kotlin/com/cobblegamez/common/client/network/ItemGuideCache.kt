@@ -4,16 +4,20 @@ import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.Tag
 import net.minecraft.world.item.ItemStack
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The custom items the current server sent. Recipe viewer integrations listen for changes; the list is cleared when
- * the player leaves the server.
+ * the player leaves the server. A listener that fails is logged and doesn't stop the others.
  *
  * @author MeAlam
  * @since December 15, 2026
  */
 object ItemGuideCache {
+	private val logger: Logger = LoggerFactory.getLogger(ItemGuideCache::class.java)
+
 	private const val ITEM_ID_KEY: String = "cobblegamez:item_id"
 
 	@Volatile
@@ -26,13 +30,25 @@ object ItemGuideCache {
 	fun receive(payload: ItemGuidePayload) {
 		entries = payload.entries.filter { !it.stack.isEmpty }
 		ItemGuideBaseItems.remember(entries.map { it.stack.item })
-		listeners.forEach { it() }
+		notifyListeners()
 	}
 
 	fun clear() {
 		if (entries.isEmpty()) return
 		entries = emptyList()
-		listeners.forEach { it() }
+		notifyListeners()
+	}
+
+	private fun notifyListeners() {
+		listeners.forEach { listener: () -> Unit ->
+			try {
+				listener()
+			} catch (ex: RuntimeException) {
+				logger.error("A recipe viewer could not show the {} items of the server", entries.size, ex)
+			} catch (ex: LinkageError) {
+				logger.error("A recipe viewer could not show the {} items of the server", entries.size, ex)
+			}
+		}
 	}
 
 	fun onChange(listener: () -> Unit) {

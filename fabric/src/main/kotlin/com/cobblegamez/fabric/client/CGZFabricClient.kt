@@ -81,21 +81,21 @@ class CGZFabricClient :
 	override fun loadSideMods(): MutableList<CGZPlugin> {
 		val sideMods: MutableList<CGZPlugin> = mutableListOf()
 		val containers: List<EntrypointContainer<CGZPlugin>> = FabricLoader.getInstance()
-			.getEntrypointContainers(CGZConstants.MOD_ID, CGZPlugin::class.java)
+			.getEntrypointContainers(CGZConstants.NAMESPACE, CGZPlugin::class.java)
 
 		for (container: EntrypointContainer<CGZPlugin> in containers) {
 			val modId: String = container.provider.metadata.id
 			try {
 				val entry: CGZPlugin? = container.entrypoint
 				if (entry == null) {
-					logger.warn("Fabric entrypoint '{}' of {} returned null", CGZConstants.MOD_ID, modId)
+					logger.warn("Fabric entrypoint '{}' of {} returned null", CGZConstants.NAMESPACE, modId)
 				} else {
 					sideMods.add(entry)
 				}
 			} catch (ex: Exception) {
-				logger.warn("Failed to load Fabric entrypoint '{}' of {}", CGZConstants.MOD_ID, modId, ex)
+				logger.warn("Failed to load Fabric entrypoint '{}' of {}", CGZConstants.NAMESPACE, modId, ex)
 			} catch (ex: LinkageError) {
-				logger.warn("Failed to load Fabric entrypoint '{}' of {}", CGZConstants.MOD_ID, modId, ex)
+				logger.warn("Failed to load Fabric entrypoint '{}' of {}", CGZConstants.NAMESPACE, modId, ex)
 			}
 		}
 
