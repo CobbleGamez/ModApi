@@ -51,8 +51,8 @@ class CGZFabricClient :
 		ClientPlayNetworking.registerGlobalReceiver(ItemGuidePayload.TYPE) { payload: ItemGuidePayload, _: ClientPlayNetworking.Context ->
 			ItemGuideCache.receive(payload)
 		}
-		ClientPlayConnectionEvents.DISCONNECT.register { _: ClientPacketListener, _: Minecraft ->
-			ItemGuideCache.clear()
+		ClientPlayConnectionEvents.DISCONNECT.register { _: ClientPacketListener, client: Minecraft ->
+			client.execute(ItemGuideCache::clear)
 		}
 	}
 

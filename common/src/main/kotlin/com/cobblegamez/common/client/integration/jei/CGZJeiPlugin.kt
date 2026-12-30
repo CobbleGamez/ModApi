@@ -2,30 +2,25 @@ package com.cobblegamez.common.client.integration.jei
 
 import com.cobblegamez.common.client.network.ItemGuideBaseItems
 import com.cobblegamez.common.client.network.ItemGuideCache
+import com.cobblegamez.common.client.network.ItemGuideKind
 import com.cobblegamez.common.modResource
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
-import mezz.jei.api.registration.IRecipeCatalystRegistration
 import mezz.jei.api.registration.IRecipeCategoryRegistration
-import mezz.jei.api.registration.IRecipeRegistration
 import mezz.jei.api.registration.ISubtypeRegistration
 import mezz.jei.api.runtime.IJeiRuntime
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
 
-// TODO: Add the JEI providers to jeiProviders once there are any.
 /**
- * The JEI plugin of the client API: registers the categories, recipes and catalysts of every [CGZJeiProvider], and
- * lists the server's custom items apart from their base item, each with how to obtain it.
+ * The JEI plugin of the client API: lists the server's custom items apart from their base item, and has an
+ * [ItemGuideCategory] for each kind of page the server sends.
  *
  * @author MeAlam
  * @since July 20, 2026
  */
 @JeiPlugin
 class CGZJeiPlugin : IModPlugin {
-
-	private val jeiProviders: Set<CGZJeiProvider> = setOf()
-
 	override fun getPluginUid(): ResourceLocation = ID
 
 	override fun registerItemSubtypes(registration: ISubtypeRegistration) {
@@ -43,22 +38,8 @@ class CGZJeiPlugin : IModPlugin {
 		ItemGuideJei.reset()
 	}
 
-	override fun registerCategories(registration: IRecipeCategoryRegistration) {
-		jeiProviders.forEach {
-			it.registerCategory(registration)
-		}
-	}
-
-	override fun registerRecipes(registration: IRecipeRegistration) {
-		jeiProviders.forEach {
-			it.registerRecipes(registration)
-		}
-	}
-
-	override fun registerRecipeCatalysts(registration: IRecipeCatalystRegistration) {
-		jeiProviders.forEach {
-			it.registerRecipeCatalsysts(registration)
-		}
+	override fun registerCategories(registration: IRecipeCategoryRegistration): Unit = ItemGuideKind.entries.forEach { kind: ItemGuideKind ->
+		registration.addRecipeCategories(ItemGuideCategory(registration.jeiHelpers.guiHelper, kind))
 	}
 
 	companion object {

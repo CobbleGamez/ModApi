@@ -18,7 +18,7 @@ object EmiReload {
 	private const val RELOAD_MANAGER: String = "dev.emi.emi.runtime.EmiReloadManager"
 
 	fun request() {
-		if (ItemGuideCache.entries().isEmpty() || Minecraft.getInstance().level == null) return
+		if (ItemGuideCache.items().isEmpty() || Minecraft.getInstance().level == null) return
 		try {
 			Class.forName(RELOAD_MANAGER).getMethod("reload").invoke(null)
 		} catch (ex: ReflectiveOperationException) {

@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * The custom items the current server sent. Recipe viewer integrations listen for changes; the list is cleared when
- * the player leaves the server. A listener that fails is logged and doesn't stop the others.
+ * The custom items the current server sent, each with an id of its own, and its pages about items. Recipe viewer integrations listen for
+ * changes; everything is cleared when the player leaves the server. A listener that fails is logged and doesn't stop the others.
  *
  * @author MeAlam
  * @since December 15, 2026
@@ -21,21 +21,28 @@ object ItemGuideCache {
 	private const val ITEM_ID_KEY: String = "cobblegamez:item_id"
 
 	@Volatile
-	private var entries: List<ItemGuideEntry> = emptyList()
+	private var items: List<ItemStack> = emptyList()
+
+	@Volatile
+	private var pages: List<ItemGuidePage> = emptyList()
 
 	private val listeners: MutableList<() -> Unit> = CopyOnWriteArrayList()
 
-	fun entries(): List<ItemGuideEntry> = entries
+	fun items(): List<ItemStack> = items
+
+	fun pages(): List<ItemGuidePage> = pages
 
 	fun receive(payload: ItemGuidePayload) {
-		entries = payload.entries.filter { !it.stack.isEmpty }
-		ItemGuideBaseItems.remember(entries.map { it.stack.item })
+		items = payload.items.filter { itemIdOf(it) != null }.distinctBy(::itemIdOf)
+		pages = payload.pages
+		ItemGuideBaseItems.remember(items.map(ItemStack::getItem))
 		notifyListeners()
 	}
 
 	fun clear() {
-		if (entries.isEmpty()) return
-		entries = emptyList()
+		if (items.isEmpty() && pages.isEmpty()) return
+		items = emptyList()
+		pages = emptyList()
 		notifyListeners()
 	}
 
@@ -44,9 +51,9 @@ object ItemGuideCache {
 			try {
 				listener()
 			} catch (ex: RuntimeException) {
-				logger.error("A recipe viewer could not show the {} items of the server", entries.size, ex)
+				logger.error("A recipe viewer could not show the {} items of the server", items.size, ex)
 			} catch (ex: LinkageError) {
-				logger.error("A recipe viewer could not show the {} items of the server", entries.size, ex)
+				logger.error("A recipe viewer could not show the {} items of the server", items.size, ex)
 			}
 		}
 	}
