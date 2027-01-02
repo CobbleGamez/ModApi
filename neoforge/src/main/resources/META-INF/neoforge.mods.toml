@@ -36,4 +36,4 @@ side = "CLIENT"
 [[dependencies.${ mod_id }]]
 modId = "cobblemon"
 mandatory = true
-versionRange = "[1.7.0,)"
+versionRange = "[1.8.4,)"
